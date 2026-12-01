@@ -45,6 +45,11 @@ pub fn dps_id(cfg: &DpsConfig, n_dps: i64) -> String {
     )
 }
 
+/// How far `dhEmi` is set in the past. Sefin Nacional rejects (E0008) a DPS
+/// whose emission time is later than its own processing time, and its clock
+/// can run a few seconds behind ours.
+const DH_EMI_MARGIN_SECS: i64 = 60;
+
 /// Brasília-time ISO timestamp with -03:00 offset.
 fn brt_iso(d: DateTime<Utc>) -> String {
     (d - Duration::hours(3))
@@ -124,7 +129,7 @@ pub fn build_dps(cfg: &DpsConfig, req: &NfseRequest) -> Result<El> {
     let inf = El::new("infDPS")
         .attr("Id", dps_id(cfg, req.dps_number))
         .child(El::leaf("tpAmb", cfg.tp_amb.to_string()))
-        .child(El::leaf("dhEmi", brt_iso(now)))
+        .child(El::leaf("dhEmi", brt_iso(now - Duration::seconds(DH_EMI_MARGIN_SECS))))
         .child(El::leaf("verAplic", "nf-fatura-1.0"))
         .child(El::leaf(
             "serie",
@@ -161,7 +166,7 @@ pub(crate) mod tests {
             service_description: "Serviços & suporte".into(),
             op_simp_nac: "1".into(),
             iss_rate_percent: 2.0,
-            now: Some(Utc.with_ymd_and_hms(2026, 9, 28, 13, 0, 0).unwrap()),
+            now: Some(Utc.with_ymd_and_hms(2026, 9, 28, 13, 1, 0).unwrap()),
             ..DpsConfig::default()
         }
     }

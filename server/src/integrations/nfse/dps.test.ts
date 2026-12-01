@@ -11,7 +11,7 @@ const cfg: DpsConfig = {
   serviceDescription: "Serviços & suporte",
   opSimpNac: "1",
   issRatePercent: 2,
-  now: new Date("2026-09-28T13:00:00Z"),
+  now: new Date("2026-09-28T13:01:00Z"),
 };
 
 const req = {

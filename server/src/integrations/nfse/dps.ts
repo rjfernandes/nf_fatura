@@ -42,6 +42,13 @@ export function dpsId(cfg: DpsConfig, nDPS: number): string {
   return `DPS${cfg.providerCityIbge}2${cfg.providerCnpj}${serie}${String(nDPS).padStart(15, "0")}`;
 }
 
+/**
+ * How far `dhEmi` is set in the past. Sefin Nacional rejects (E0008) a DPS
+ * whose emission time is later than its own processing time, and its clock
+ * can run a few seconds behind ours.
+ */
+const DH_EMI_MARGIN_MS = 60_000;
+
 /** Brasília-time ISO timestamp with -03:00 offset. */
 function brtIso(d: Date): string {
   const shifted = new Date(d.getTime() - 3 * 3600_000);
@@ -94,7 +101,7 @@ export function buildDpsXml(cfg: DpsConfig, req: NfseRequest): string {
     `<DPS xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.01">` +
     `<infDPS Id="${id}">` +
     `<tpAmb>${cfg.tpAmb}</tpAmb>` +
-    `<dhEmi>${brtIso(now)}</dhEmi>` +
+    `<dhEmi>${brtIso(new Date(now.getTime() - DH_EMI_MARGIN_MS))}</dhEmi>` +
     `<verAplic>nf-fatura-1.0</verAplic>` +
     `<serie>${Number(cfg.series ?? "1")}</serie>` +
     `<nDPS>${req.dpsNumber}</nDPS>` +
